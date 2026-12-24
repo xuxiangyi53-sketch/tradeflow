@@ -1,5 +1,7 @@
 # TradeFlow
 
+**v0.1.0 — Initial Public Release**
+
 An open-source Agent Skill for bulk trade and freight operations.
 面向大宗商品贸易、煤炭贸易与公路运输企业的业务助理：运输清单整理、运费结算对账、合同初稿要素提取。
 
@@ -36,6 +38,8 @@ python3 -m pip install -r requirements.txt
 ```bash
 python3 scripts/build_templates.py
 ```
+
+`templates/contract.docx` 为合同初稿生成时实际加载的 Word 模板；`settlement.xlsx` 与 `transport_manifest.xlsx` 仅作为清单/结算输出结构的参考模板，当前版本运行时不加载。
 
 ### 3. 跑通演示流程
 
@@ -76,7 +80,7 @@ tradeflow/
 │   └── contract-drafting/
 ├── scripts/                  # 确定性处理脚本
 ├── references/               # 业务规则与字段字典
-├── templates/                # Excel / Word 模板
+├── templates/                # 合同初稿 Word 模板；两个 XLSX 为输出结构参考模板（不参与运行时加载）
 ├── schemas/                  # 输入数据结构
 ├── adapters/                 # 各平台接入说明
 ├── docs/                     # 架构与接入文档

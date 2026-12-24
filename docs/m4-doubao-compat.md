@@ -24,7 +24,7 @@
 | # | 事项 | 状态 | 说明与复测方式 |
 | --- | --- | --- | --- |
 | 1 | 新放入 `.user_skills` 的技能能否被当前会话自动检索命中 | **已确认** | 第二轮复测时 tradeflow 已出现在当前会话技能列表，frontmatter 的 name/description 可正常读取；实际触发词路由仍走客户端常规意图识别 |
-| 2 | 上传模式：对话内上传 Excel/Word 后，附件能否进入脚本可读路径 | 未确认 | 本轮无附件上传，未走附件链路。复测方式：在对话中上传 `tests/fixtures/raw_records.xlsx`，要求生成清单，观察输入读取与结果附件返回 |
+| 2 | 上传模式：对话内上传 Excel（.xlsx）后，附件能否进入脚本可读路径 | 未确认 | 本轮无附件上传，未走附件链路。复测方式：在对话中上传 `tests/fixtures/raw_records.xlsx`，要求生成清单，观察输入读取与结果附件返回 |
 | 3 | 本地文件夹授权弹窗与目录选择的客户端交互表现 | 未确认 | 本轮直接使用已授权目录路径，未触发客户端授权弹窗。复测方式：在客户端内触发一次文件夹授权，记录弹窗与可选范围 |
 | 4 | 技能内自动调用脚本的权限是否受沙箱限制 | 部分确认 | 第二轮按 SKILL.md 路由从已安装目录调用清单/结算/合同脚本，三模块均 exit 0、产物齐全，当前工具权限下脚本可执行；纯由技能路由自动触发、不经 Bash 工具直调的沙箱行为尚未单独复测 |
 
@@ -32,7 +32,7 @@
 
 - 运行前提：客户端需允许本地文件读写与 Python 脚本执行；导入 Skill 本身不授予这些权限。
 - 依赖仅 `openpyxl`、`python-docx`；无数据库、向量库或多 Agent 组件。
-- `templates/` 与 `tests/fixtures/` 为可再生产物，源码仓库不依赖其二进制入库；首次使用先运行 `scripts/build_templates.py` 与 `tests/fixtures/build_fixtures.py`。
+- `tests/fixtures/` 为可再生产物，二进制不入库，首次使用先运行 `tests/fixtures/build_fixtures.py`；`templates/` 参考模板随仓库提交，也可由 `scripts/build_templates.py` 重新生成。
 - 若客户端实际加载目录与 `.user_skills` 不同（如旧版 `~/Doubao/skills`），需把技能目录复制/链接到实际加载位置。
 
 ## 4. 复测记录

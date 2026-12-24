@@ -3,7 +3,7 @@
 ## 1. 分层
 
 ```
-用户输入（自然语言 / Excel / CSV / Word）
+用户输入（自然语言 / Excel `.xlsx`；合同要素为口述或 JSON）
         │
         ▼
 TradeFlow 主 Skill（意图识别、任务路由）
