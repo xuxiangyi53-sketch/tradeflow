@@ -8,6 +8,18 @@ An open-source Agent Skill for bulk trade and freight operations.
 > TradeFlow 不是某一行业专用的提示词合集，而是一套可配置的贸易业务自动化能力包；
 > 煤炭运输是第一个落地场景，规则、模板与费率均可按企业实际配置。
 
+## 解决什么问题
+
+大宗商品贸易与公路运输业务里，大量时间花在重复整理和对账上：零散运输记录要逐车核对车牌、日期、装卸地、数量和运费；月底要按合同费率算应付、核对已付与已开票；合同初稿要来回誊抄甲乙方和要素。手工核对容易漏车、错算金额，事后又难以追溯。
+
+TradeFlow 把这些环节拆成「大模型理解语言、提取要素」和「确定性脚本读取、清洗、去重、计算、填模板」两部分：
+
+- 运输清单：读取多 sheet、多表头的 Excel，自动映射字段，校验缺失、重复、异常数量、数量×单价与运费是否相符、跨文件记录是否冲突，输出正式清单和异常报告；
+- 运费结算：按合同费率计算应付，已付/已开票金额缺失时保持待核对状态，不按 0 处理，输出结算单和差异报告；
+- 合同初稿：从口述或要素 JSON 提取合同要素，填充 Word 模板，待确认条款单独标记。
+
+脚本保留原始数据、清洗中间数据和正式输出三层留痕，每笔汇总都能回溯到原始记录；关键字段不全时不生成正式文件，缺失值不编造、不当作 0。
+
 ## 能力与优先级
 
 | 优先级 | 模块 | 状态 | 说明 |
@@ -27,21 +39,44 @@ An open-source Agent Skill for bulk trade and freight operations.
 
 ## 快速开始
 
-### 1. 安装依赖
+### 环境要求
+
+- Python 3.10 或更高版本（命令行可调用 `python3` / `py -3`）
+- 依赖：`openpyxl`、`python-docx`（见 `requirements.txt`），不依赖 pandas
+- 操作系统：macOS、Windows 均可运行脚本；路径在下面命令中按实际情况替换
+
+### macOS 安装
 
 ```bash
+# 克隆仓库（未配置 SSH 时用 https://github.com/xuxiangyi53-sketch/tradeflow.git）
+git clone git@github.com:xuxiangyi53-sketch/tradeflow.git
+cd tradeflow
+
+# 安装依赖
 python3 -m pip install -r requirements.txt
-```
 
-### 2. 生成演示模板（首次克隆后执行）
-
-```bash
+# 首次克隆后生成输出模板（合同模板为运行时加载；两个 XLSX 为结构参考）
 python3 scripts/build_templates.py
 ```
 
-`templates/contract.docx` 为合同初稿生成时实际加载的 Word 模板；`settlement.xlsx` 与 `transport_manifest.xlsx` 仅作为清单/结算输出结构的参考模板，当前版本运行时不加载。
+### Windows 安装（PowerShell）
 
-### 3. 跑通演示流程
+```powershell
+git clone https://github.com/xuxiangyi53-sketch/tradeflow.git
+cd tradeflow
+
+# 安装依赖；若 py -3 不可用，改用 python -m pip install -r requirements.txt
+py -3 -m pip install -r requirements.txt
+
+# 生成输出模板
+py -3 scripts/build_templates.py
+```
+
+> Windows 下脚本行为与 macOS 一致；命令中 `python3` 对应 `py -3`，输出目录用反斜杠或正斜杠均可。
+
+### 跑通演示流程
+
+macOS：
 
 ```bash
 # 生成虚构脱敏 fixtures
@@ -63,7 +98,55 @@ python3 scripts/generate_contract.py \
   --template templates/contract.docx --outdir output/demo
 ```
 
-### 4. 运行测试
+Windows 把上面的 `python3` 换成 `py -3`，换行符 `\` 换成 PowerShell 的反引号 `` ` ``，或写成单行命令即可。
+
+### 用自己的业务文件运行
+
+**1. 运输清单整理与校验**
+
+```bash
+python3 scripts/generate_manifest.py \
+  --input 你的运输清单.xlsx \
+  --other 原始台账.xlsx \
+  --period-start 2026-11-01 --period-end 2026-11-30 \
+  --outdir output/11月清单
+```
+
+- `--other`：可选，第二份记录文件，用于跨文件数量冲突核对；
+- `--period-start / --period-end`：可选，结算周期起止（ISO 日期，含端点）；
+- 输出：正式运输清单、异常核对报告、原始数据与清洗中间数据的追溯副本。
+
+**2. 运费结算对账**
+
+```bash
+python3 scripts/generate_settlement.py \
+  --records 你的运输清单.xlsx \
+  --rates 费率.json \
+  --statement 对账.json \
+  --outdir output/11月结算
+```
+
+输入 JSON 说明：
+
+- `rates.json`：按合同编号给费率，形如 `{"HT-001": {"commodity": "煤炭", "unit_price": 80}}`；
+- `statement.json`：周期与已付/已开票金额，形如 `{"period_start": "2026-11-01", "period_end": "2026-11-30", "paid_amount": 50000, "invoiced_amount": 50000}`；金额缺失时留空，引擎标为待核对，不按 0 处理。
+
+**3. 合同初稿**
+
+```bash
+python3 scripts/generate_contract.py \
+  --brief 合同要素.json \
+  --template templates/contract.docx \
+  --outdir output/合同初稿
+```
+
+`brief` 为要素 JSON，字段见 `tests/fixtures/contract_brief.json`；模板需使用 `{{占位符}}` 形式。
+
+### 在 Agent 平台内作为 Skill 使用
+
+除命令行直接运行外，遵循 Agent Skills 规范的平台可把整个仓库文件夹放入其 Skills 目录，由代理读取根 `SKILL.md` 完成任务路由、读取 `references/` 业务规则后调用 `scripts/` 脚本。各平台接入差异见 `adapters/`；能否访问本地文件、能否执行脚本取决于客户端能力，不能假设导入 Skill 即获得权限。
+
+### 运行测试
 
 ```bash
 python3 -m unittest discover -s tests -v
