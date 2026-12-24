@@ -31,7 +31,7 @@ from read_excel import load_records
 from tf_common import ISSUE_LABELS, ensure_dir, money
 from validate_transport import validate
 
-HEADER_FILL = PatternFill(solid_color="1F4E78")
+HEADER_FILL = PatternFill("solid", fgColor="1F4E78")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
 
 DETAIL_COLUMNS = [
