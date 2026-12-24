@@ -30,6 +30,8 @@ def _clean_text(value: Any) -> str:
 def normalize_record(raw: Dict[str, Any]) -> Dict[str, Any]:
     rec: Dict[str, Any] = {
         "_row": raw.get("_row"),
+        "_source_file": raw.get("_source_file"),
+        "_source_sheet": raw.get("_source_sheet"),
         "_raw": raw.get("_raw", {}),
         "waybill_no": _clean_text(raw.get("waybill_no")),
         "transport_date": normalize_date(raw.get("transport_date")),

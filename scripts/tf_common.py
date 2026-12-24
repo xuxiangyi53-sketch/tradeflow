@@ -205,10 +205,17 @@ def read_workbook_rows(path: str | Path) -> tuple[List[str], List[Dict[str, Any]
     headers = [("" if h is None else str(h)) for h in rows[0]]
     mapped = [map_header(h) for h in headers]
     records: List[Dict[str, Any]] = []
+    source_file = Path(path).name
+    source_sheet = ws.title
     for idx, raw in enumerate(rows[1:], start=2):  # row 1 is header
         if raw is None or all(c is None or str(c).strip() == "" for c in raw):
             continue
-        record: Dict[str, Any] = {"_row": idx, "_raw": {}}
+        record: Dict[str, Any] = {
+            "_row": idx,
+            "_source_file": source_file,
+            "_source_sheet": source_sheet,
+            "_raw": {},
+        }
         for col, header in enumerate(headers):
             val = raw[col] if col < len(raw) else None
             record["_raw"][header] = val

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SettlementInputs",
-  "description": "结算输入：合同费率表 + 收付款/开票情况说明。合同单价、结算单价、已付款、发票金额为不同概念，不得混算。",
+  "description": "结算输入：合同费率表 + 收付款/开票情况说明。合同单价、结算单价、已付款、发票金额为不同概念，不得混算；金额缺失或无法解析时保持缺失，不得按 0 处理。",
   "type": "object",
   "required": ["rates", "statement"],
   "properties": {
@@ -19,12 +19,17 @@
     },
     "statement": {
       "type": "object",
-      "required": ["paid_amount", "invoiced_amount"],
       "properties": {
         "period_start": { "type": "string", "format": "date" },
         "period_end": { "type": "string", "format": "date" },
-        "paid_amount": { "type": "number", "description": "累计已付金额（元）" },
-        "invoiced_amount": { "type": "number", "description": "累计已开票金额（元）" }
+        "paid_amount": {
+          "type": ["number", "null"],
+          "description": "累计已付金额（元）。可省略或为 null：此时标记为缺失，不得按 0；无法解析的字符串标记为解析失败。明确填写 0 视为有效金额。"
+        },
+        "invoiced_amount": {
+          "type": ["number", "null"],
+          "description": "累计已开票金额（元）。可省略或为 null：此时标记为缺失，不得按 0；无法解析的字符串标记为解析失败。明确填写 0 视为有效金额。"
+        }
       }
     }
   }
