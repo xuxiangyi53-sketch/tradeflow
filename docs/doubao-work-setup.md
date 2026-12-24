@@ -1,5 +1,7 @@
 # 豆包电脑版接入与验收测试
 
+> 2026-12-24 首轮兼容性实测结果见 [m4-doubao-compat.md](m4-doubao-compat.md)：本地文件夹模式三模块已跑通；会话内技能触发、上传模式与文件夹授权交互待重启客户端后复测。
+
 ## 1. 环境准备
 
 1. 确认本机 Python 3.10+，安装依赖：`pip install -r requirements.txt`。
