@@ -125,17 +125,43 @@ def _check_period(rec: Dict[str, Any], issues: List[Dict[str, Any]],
         ))
 
 
-def _check_cross_file(rec: Dict[str, Any], other: Dict[str, Dict[str, Any]],
+def _fallback_key(rec: Dict[str, Any], include_qty: bool = True) -> Tuple[Any, ...]:
+    """Match key when no waybill number is available.
+
+    Cross-file comparison excludes quantity: a quantity conflict is exactly
+    what we want to detect, so the two sides must still match on identity.
+    Intra-file duplicate detection keeps quantity as an extra guard.
+    """
+    key: Tuple[Any, ...] = (
+        rec.get("transport_date"),
+        rec.get("plate_no"),
+        rec.get("origin"),
+        rec.get("destination"),
+    )
+    if include_qty:
+        key = key + (str(rec.get("quantity")),)
+    return key
+
+
+def _check_cross_file(rec: Dict[str, Any],
+                      wb_index: Dict[str, Any],
+                      fb_index: Dict[Tuple[Any, ...], Any],
                       issues: List[Dict[str, Any]]) -> None:
     wb = rec.get("waybill_no") or ""
-    if not wb or wb not in other:
+    other_qty: Optional[Decimal] = None
+    if wb and wb in wb_index:
+        other_qty = wb_index[wb]
+        label = f"运单 {wb}"
+    elif not wb:
+        other_qty = fb_index.get(_fallback_key(rec, include_qty=False))
+        label = "按车牌+日期+装卸地匹配的记录"
+    else:
         return
-    other_qty = other[wb]
     if rec.get("quantity") is not None and other_qty is not None and \
             rec["quantity"] != other_qty:
         issues.append(issue(
             rec["_row"], ISSUE_CONFLICT, "quantity",
-            f"运单 {wb} 在另一文件中数量为 {other_qty} 吨，本文件为 {rec['quantity']} 吨",
+            f"{label} 在另一文件中数量为 {other_qty} 吨，本文件为 {rec['quantity']} 吨",
         ))
 
 
@@ -145,19 +171,22 @@ def validate(records: List[Dict[str, Any]],
              other_records: Optional[List[Dict[str, Any]]] = None,
              max_single_trip: Decimal = Decimal("100")) -> List[Dict[str, Any]]:
     issues: List[Dict[str, Any]] = []
-    other_index: Dict[str, Dict[str, Any]] = {}
+    other_wb: Dict[str, Any] = {}
+    other_fb: Dict[Tuple[Any, ...], Any] = {}
     if other_records:
         for o in other_records:
             wb = o.get("waybill_no") or ""
             if wb:
-                other_index[wb] = o.get("quantity")
+                other_wb[wb] = o.get("quantity")
+            else:
+                other_fb[_fallback_key(o, include_qty=False)] = o.get("quantity")
 
     for rec in records:
         _check_missing(rec, issues)
         _check_abnormal_qty(rec, issues, max_single_trip)
         _check_amount(rec, issues)
         _check_period(rec, issues, period_start, period_end)
-        _check_cross_file(rec, other_index, issues)
+        _check_cross_file(rec, other_wb, other_fb, issues)
 
     _check_duplicates(records, issues)
 

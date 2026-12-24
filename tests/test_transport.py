@@ -7,6 +7,8 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 
+from openpyxl import Workbook
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -86,6 +88,54 @@ class TransportPipelineTest(unittest.TestCase):
         outdir = self.tmp / "manifest_out2"
         result = build_manifest(self.fx["records"], outdir)
         self.assertTrue(Path(result["raw_copy"]).exists())
+
+    @staticmethod
+    def _write_alias_workbook(path: Path, sheets: list[list[list]]) -> None:
+        wb = Workbook()
+        wb.remove(wb.active)
+        for rows in sheets:
+            ws = wb.create_sheet(title="路线")
+            for row in rows:
+                ws.append(row)
+        wb.save(path)
+
+    def test_multi_sheet_alias_header_and_summary_skip(self) -> None:
+        path = self.tmp / "alias.xlsx"
+        header = ["承运日期", "承运车辆牌照号", "货物名称", "起运地", "到达地",
+                  "数量(吨)", "单价(元/吨)", "运费金额(元)"]
+        row1 = ["2026-11-05", "湘A10001", "煤炭", "腾庆", "白水", 32.5, 168, 5460]
+        row2 = ["2026-11-06", "湘A10002", "煤炭", "河边矿", "白水", 30.0, 168, 5040]
+        total = ["合计", None, None, None, None, 62.5, None, 10500]
+        self._write_alias_workbook(path, [
+            [["结算清单（标题行）"], header, row1],
+            [["另一条路线"], header, row2, total],
+        ])
+        headers, records = load_records(path)
+        self.assertEqual(len(records), 2)
+        rec = records[0]
+        self.assertEqual(rec["transport_date"], "2026-11-05")
+        self.assertEqual(rec["plate_no"], "湘A10001")
+        self.assertEqual(rec["commodity"], "煤炭")
+        self.assertEqual(rec["origin"], "腾庆")
+        self.assertEqual(rec["destination"], "白水")
+        self.assertEqual(rec["quantity"], 32.5)
+
+    def test_fallback_cross_file_match_without_waybill(self) -> None:
+        local = self.tmp / "fallback_local.xlsx"
+        other = self.tmp / "fallback_other.xlsx"
+        header = ["承运日期", "承运车辆牌照号", "起运地", "到达地", "数量(吨)"]
+        self._write_alias_workbook(local, [[header, ["2026-11-05", "湘A10001", "腾庆", "白水", 32.5]]])
+        self._write_alias_workbook(other, [[header, ["2026-11-05", "湘A10001", "腾庆", "白水", 33.0]]])
+        _, local_raw = load_records(local)
+        _, other_raw = load_records(other)
+        issues = validate(
+            normalize_records(local_raw),
+            period_start="2026-11-01", period_end="2026-11-30",
+            other_records=normalize_records(other_raw),
+        )
+        conflict = [i for i in issues if i["category"] == ISSUE_CONFLICT]
+        self.assertEqual(len(conflict), 1)
+        self.assertIn("车牌", conflict[0]["message"])
 
 
 if __name__ == "__main__":
