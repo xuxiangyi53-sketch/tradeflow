@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+output/
+tmp/
+*.egg-info/
+
+# generated fixtures
+tests/fixtures/*.xlsx
+tests/fixtures/*.json
