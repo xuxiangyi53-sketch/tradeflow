@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TransportRecord",
+  "description": "标准化运输记录。金额与数量由确定性脚本解析，缺失值为 null，不得推断。",
+  "type": "object",
+  "required": [
+    "waybill_no",
+    "transport_date",
+    "plate_no",
+    "origin",
+    "destination",
+    "commodity",
+    "quantity"
+  ],
+  "properties": {
+    "waybill_no": {
+      "type": "string",
+      "description": "运单号，首选唯一标识；不得仅用车牌+日期判断重复"
+    },
+    "transport_date": {
+      "type": "string",
+      "format": "date",
+      "description": "运输日期，ISO YYYY-MM-DD"
+    },
+    "plate_no": { "type": "string", "description": "车牌号码，大写" },
+    "driver_name": { "type": "string", "description": "司机姓名（脱敏）" },
+    "origin": { "type": "string", "description": "起运地/装货地" },
+    "destination": { "type": "string", "description": "目的地/卸货地" },
+    "commodity": { "type": "string", "description": "货物名称" },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "运输数量（吨）"
+    },
+    "unit_price": {
+      "type": "number",
+      "minimum": 0,
+      "description": "合同约定单价（元/吨）"
+    },
+    "freight": {
+      "type": "number",
+      "minimum": 0,
+      "description": "原始凭证中的运费（元），仅用于核对，不直接作为计算结果"
+    },
+    "computed_freight": {
+      "type": "number",
+      "description": "程序计算运费 = 数量 × 结算单价（元）"
+    },
+    "contract_no": { "type": "string", "description": "关联合同编号" }
+  },
+  "additionalProperties": true
+}

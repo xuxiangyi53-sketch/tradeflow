@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SettlementInputs",
+  "description": "结算输入：合同费率表 + 收付款/开票情况说明。合同单价、结算单价、已付款、发票金额为不同概念，不得混算。",
+  "type": "object",
+  "required": ["rates", "statement"],
+  "properties": {
+    "rates": {
+      "type": "object",
+      "description": "合同编号 -> 约定单价",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["unit_price"],
+        "properties": {
+          "commodity": { "type": "string" },
+          "unit_price": { "type": "number", "minimum": 0, "description": "结算单价（元/吨）" }
+        }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "required": ["paid_amount", "invoiced_amount"],
+      "properties": {
+        "period_start": { "type": "string", "format": "date" },
+        "period_end": { "type": "string", "format": "date" },
+        "paid_amount": { "type": "number", "description": "累计已付金额（元）" },
+        "invoiced_amount": { "type": "number", "description": "累计已开票金额（元）" }
+      }
+    }
+  }
+}

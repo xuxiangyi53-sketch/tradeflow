@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContractBrief",
+  "description": "由 AI 从口述/文本中提取的合同要素；必填字段缺失时不得生成正式合同，只能输出带待确认标记的初稿。",
+  "type": "object",
+  "required": [
+    "contract_type",
+    "seller",
+    "buyer",
+    "commodity",
+    "quantity",
+    "unit_price",
+    "delivery_location",
+    "delivery_date",
+    "quality_standard",
+    "acceptance_method",
+    "payment_terms"
+  ],
+  "properties": {
+    "contract_type": { "type": "string", "description": "合同类型，如煤炭采购合同" },
+    "contract_no": { "type": "string", "description": "合同编号（可选）" },
+    "seller": { "type": "string", "description": "卖方全称" },
+    "buyer": { "type": "string", "description": "买方全称" },
+    "commodity": { "type": "string", "description": "货物名称" },
+    "quantity": { "type": "string", "description": "数量（数值字符串，单位另注）" },
+    "unit_price": { "type": "string", "description": "单价（数值字符串）" },
+    "amount": { "type": "string", "description": "总金额；缺失时由程序按数量×单价计算" },
+    "delivery_location": { "type": "string", "description": "交货地点" },
+    "delivery_date": { "type": "string", "description": "交货时间" },
+    "quality_standard": { "type": "string", "description": "质量标准" },
+    "acceptance_method": { "type": "string", "description": "验收方式" },
+    "payment_terms": { "type": "string", "description": "付款方式" },
+    "valid_period": { "type": "string", "description": "合同期限（可选）" },
+    "remark": { "type": "string", "description": "备注（可选）" }
+  },
+  "additionalProperties": true
+}
