@@ -12,7 +12,7 @@
 
 | 能力 | 代码依据 | 测试 / 证据 | 边界 |
 | --- | --- | --- | --- |
-| 运输清单读取与校验 | `scripts/generate_manifest.py`、`scripts/read_excel.py`、`scripts/validate_transport.py`、`scripts/tf_common.py` | `tests/test_transport.py`；源码树、干净副本、已安装副本三处共 20 项测试通过 | 输入为 `.xlsx`；CSV 暂未支持；跨文件核对需要提供第二份记录文件 |
+| 运输清单读取与校验 | `scripts/generate_manifest.py`、`scripts/read_excel.py`、`scripts/validate_transport.py`、`scripts/tf_common.py` | `tests/test_transport.py`；源码树、干净副本、已安装副本三处共 21 项测试通过 | 输入为 `.xlsx`；CSV 暂未支持；跨文件核对需要提供第二份记录文件 |
 | 运费结算对账 | `scripts/generate_settlement.py`、`scripts/calculate_freight.py` | `tests/test_settlement.py` | 已付/已开票金额缺失时标为待核对，不按 0 处理；结算结果仅为内部对账参考，不构成付款指令 |
 | 合同模板填充 | `scripts/generate_contract.py` | `tests/test_contract.py` | 输入为结构化要素 JSON；只做字段校验、Word 填充与待确认条款标记 |
 

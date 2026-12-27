@@ -120,6 +120,23 @@ class TransportPipelineTest(unittest.TestCase):
         self.assertEqual(rec["destination"], "白水")
         self.assertEqual(rec["quantity"], 32.5)
 
+    def test_external_price_and_mileage_are_distinct_fields(self) -> None:
+        """台账同时有对外单价与内部运费单价、以及里程列时，三者不得互相覆盖。"""
+        path = self.tmp / "external_price.xlsx"
+        header = ["序号", "发货日期", "摘要", "发站", "到站", "对外单价", "里程",
+                  "驾驶员姓名", "车牌号", "进厂数量（吨）", "运费单价（元/吨）", "应付运费金额（元）"]
+        row = [1, "2026.12.01", "精煤", "腾庆", "白水", 158, 490, "张三", "贵B10001", 30.6, 95, 2907]
+        self._write_alias_workbook(path, [[
+            ["某某运输有限责任公司"], header, row,
+        ]])
+        _, records = load_records(path)
+        self.assertEqual(len(records), 1)
+        rec = records[0]
+        self.assertEqual(rec["external_unit_price"], 158)
+        self.assertEqual(rec["unit_price"], 95)
+        self.assertEqual(rec["mileage"], 490)
+        self.assertEqual(rec["quantity"], 30.6)
+
     def test_fallback_cross_file_match_without_waybill(self) -> None:
         local = self.tmp / "fallback_local.xlsx"
         other = self.tmp / "fallback_other.xlsx"

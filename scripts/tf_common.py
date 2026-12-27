@@ -26,6 +26,8 @@ STANDARD_FIELDS: List[str] = [
     "commodity",       # 货物名称
     "quantity",        # 运输数量（吨）
     "unit_price",      # 单价（元/吨）
+    "external_unit_price",  # 对外单价（开票方→委托方，区别于内部运费单价）
+    "mileage",         # 里程（公里）
     "freight",         # 运费（元，计算结果）
     "contract_no",     # 关联合同编号
 ]
@@ -97,11 +99,17 @@ _FIELD_ALIASES: Dict[str, str] = {
     "单价": "unit_price",
     "运价": "unit_price",
     "运费单价": "unit_price",
+    "对外单价": "external_unit_price",
+    "对外运费单价": "external_unit_price",
+    "开票单价": "external_unit_price",
     "freight": "freight",
     "freightamount": "freight",
     "运费": "freight",
     "运费金额": "freight",
     "应付运费金额": "freight",
+    "里程": "mileage",
+    "里程公里": "mileage",
+    "公里数": "mileage",
     "contractno": "contract_no",
     "contract": "contract_no",
     "合同编号": "contract_no",
