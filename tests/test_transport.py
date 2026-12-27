@@ -103,8 +103,8 @@ class TransportPipelineTest(unittest.TestCase):
         path = self.tmp / "alias.xlsx"
         header = ["承运日期", "承运车辆牌照号", "货物名称", "起运地", "到达地",
                   "数量(吨)", "单价(元/吨)", "运费金额(元)"]
-        row1 = ["2026-11-05", "湘A10001", "煤炭", "腾庆", "白水", 32.5, 168, 5460]
-        row2 = ["2026-11-06", "湘A10002", "煤炭", "河边矿", "白水", 30.0, 168, 5040]
+        row1 = ["2026-11-05", "湘A10001", "煤炭", "甲矿", "乙站", 32.5, 168, 5460]
+        row2 = ["2026-11-06", "湘A10002", "煤炭", "丁矿", "乙站", 30.0, 168, 5040]
         total = ["合计", None, None, None, None, 62.5, None, 10500]
         self._write_alias_workbook(path, [
             [["结算清单（标题行）"], header, row1],
@@ -116,8 +116,8 @@ class TransportPipelineTest(unittest.TestCase):
         self.assertEqual(rec["transport_date"], "2026-11-05")
         self.assertEqual(rec["plate_no"], "湘A10001")
         self.assertEqual(rec["commodity"], "煤炭")
-        self.assertEqual(rec["origin"], "腾庆")
-        self.assertEqual(rec["destination"], "白水")
+        self.assertEqual(rec["origin"], "甲矿")
+        self.assertEqual(rec["destination"], "乙站")
         self.assertEqual(rec["quantity"], 32.5)
 
     def test_external_price_and_mileage_are_distinct_fields(self) -> None:
@@ -125,7 +125,7 @@ class TransportPipelineTest(unittest.TestCase):
         path = self.tmp / "external_price.xlsx"
         header = ["序号", "发货日期", "摘要", "发站", "到站", "对外单价", "里程",
                   "驾驶员姓名", "车牌号", "进厂数量（吨）", "运费单价（元/吨）", "应付运费金额（元）"]
-        row = [1, "2026.12.01", "精煤", "腾庆", "白水", 158, 490, "张三", "贵B10001", 30.6, 95, 2907]
+        row = [1, "2026.12.01", "精煤", "甲矿", "乙站", 158, 490, "张三", "湘A90001", 30.6, 95, 2907]
         self._write_alias_workbook(path, [[
             ["某某运输有限责任公司"], header, row,
         ]])
@@ -141,8 +141,8 @@ class TransportPipelineTest(unittest.TestCase):
         local = self.tmp / "fallback_local.xlsx"
         other = self.tmp / "fallback_other.xlsx"
         header = ["承运日期", "承运车辆牌照号", "起运地", "到达地", "数量(吨)"]
-        self._write_alias_workbook(local, [[header, ["2026-11-05", "湘A10001", "腾庆", "白水", 32.5]]])
-        self._write_alias_workbook(other, [[header, ["2026-11-05", "湘A10001", "腾庆", "白水", 33.0]]])
+        self._write_alias_workbook(local, [[header, ["2026-11-05", "湘A10001", "甲矿", "乙站", 32.5]]])
+        self._write_alias_workbook(other, [[header, ["2026-11-05", "湘A10001", "甲矿", "乙站", 33.0]]])
         _, local_raw = load_records(local)
         _, other_raw = load_records(other)
         issues = validate(
